@@ -1,0 +1,29 @@
+name: Robot Yeu
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # relance régulière ; les runs s'enchaînent sans trou
+  workflow_dispatch:          # bouton « Run workflow » = test + notification de test
+
+# Un seul run à la fois : le suivant attend que le précédent finisse,
+# ce qui donne une surveillance continue (une vérification par minute).
+concurrency:
+  group: robot-yeu
+  cancel-in-progress: false
+
+jobs:
+  surveiller:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test (lancement manuel uniquement)
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 robot_yeu.py --test --debug
+
+      - name: Surveiller pendant ~50 min
+        run: python3 robot_yeu.py --boucle 50
