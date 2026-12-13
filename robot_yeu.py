@@ -186,7 +186,9 @@ def verifier(mode):
                      f"Impossible de lire le site ({SEUIL_ALERTE_ERREURS} essais ratés d'affilée) : {e}",
                      urgent=False)
         sauver_etat(etat)
-        if mode:
+        # Sur GitHub, chaque passage repart de zéro : on fait échouer le run
+        # pour que GitHub envoie un e-mail « Run failed ».
+        if mode or os.environ.get("GITHUB_ACTIONS") == "true":
             sys.exit(1)
         return
 
